@@ -6,7 +6,7 @@ interface ImageResetOverlayProps {
 
 export default function ImageResetOverlay({ imageLabel, onReset, disabled = false }: ImageResetOverlayProps) {
 	return (
-		<>
+		<div className="absolute inset-0 isolate">
 			<span
 				aria-hidden="true"
 				className="pointer-events-none absolute inset-0 z-10 bg-black/0 transition-colors duration-200 group-focus-within:bg-black/25 group-hover:bg-black/25"
@@ -22,6 +22,6 @@ export default function ImageResetOverlay({ imageLabel, onReset, disabled = fals
 					×
 				</span>
 			</button>
-		</>
+		</div>
 	);
 }
