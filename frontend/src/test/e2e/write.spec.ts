@@ -824,7 +824,7 @@ test.describe('글 작성 브라우저 흐름', () => {
 		await page.mouse.up();
 	});
 
-	test('코드블록은 최근 언어를 새 글에서도 사용하고 Enter로 줄을 바꾼다', async ({ page }) => {
+	test('코드블록은 언어를 검색해 선택한 최근 언어를 새 글에서도 사용하고 Enter로 줄을 바꾼다', async ({ page }) => {
 		await page.goto('/write');
 		const editor = page.getByRole('textbox', { name: '게시글 내용' });
 		await editor.click();
@@ -838,8 +838,29 @@ test.describe('글 작성 브라우저 흐름', () => {
 		await page.keyboard.type('answer;');
 		await expect(firstCodeBlock.locator('pre code')).toContainText('const answer = 42;\nanswer;');
 
-		await firstCodeBlock.getByRole('button', { name: '코드 언어: Plain Text' }).click();
-		await page.getByRole('option', { name: 'TypeScript' }).click();
+		const languageTrigger = firstCodeBlock.getByRole('button', { name: '코드 언어: Plain Text' });
+		await languageTrigger.click();
+		const search = page.getByRole('searchbox', { name: '코드 언어 검색' });
+		await expect(search).toBeFocused();
+		await search.fill('없는언어');
+		await expect(page.getByRole('status').filter({ hasText: '검색 결과가 없어요.' })).toBeVisible();
+		await expect(languageTrigger).toBeVisible();
+		await page.keyboard.press('Escape');
+		await expect(languageTrigger).toBeFocused();
+		await languageTrigger.click();
+		await expect(search).toHaveValue('');
+		await search.pressSequentially('ScRiPt');
+		await expect(page.getByRole('option', { name: 'Python', exact: true })).toHaveCount(0);
+		await page.keyboard.press('ArrowDown');
+		await expect(page.getByRole('option', { name: 'JavaScript', exact: true })).toBeFocused();
+		await expect(page.getByRole('option', { name: 'Shell', exact: true })).toBeVisible();
+		await page.keyboard.press('End');
+		await expect(page.getByRole('option', { name: 'TypeScript', exact: true })).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(search).toHaveCount(0);
+		await expect(firstCodeBlock.locator('pre code')).toContainText('const answer = 42;\nanswer;');
+		await page.keyboard.type('// continued');
+		await expect(firstCodeBlock.locator('pre code')).toContainText('// continued');
 		await expect(firstCodeBlock).toHaveAttribute('data-language', 'typescript');
 		expect(await page.evaluate(() => localStorage.getItem('rilog:recent-code-language'))).toBe('typescript');
 
