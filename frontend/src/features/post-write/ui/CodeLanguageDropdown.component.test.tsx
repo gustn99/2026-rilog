@@ -9,7 +9,7 @@ import CodeLanguageDropdownController from './CodeLanguageDropdown';
 describe('코드 언어 검색', () => {
 	let editorElement: HTMLDivElement;
 	let languageSelect: HTMLSelectElement;
-	let focusEditor: ReturnType<typeof vi.fn>;
+	let focusEditor: ReturnType<typeof vi.fn<() => void>>;
 
 	beforeEach(() => {
 		window.localStorage.clear();
@@ -30,7 +30,7 @@ describe('코드 언어 검색', () => {
 		block.append(wrapper);
 		editorElement.append(block);
 		document.body.append(editorElement);
-		focusEditor = vi.fn();
+		focusEditor = vi.fn<() => void>();
 		render(
 			<>
 				<CodeLanguageDropdownController editor={{ domElement: editorElement, focus: focusEditor }} />
